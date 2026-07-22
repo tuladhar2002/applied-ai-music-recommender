@@ -1,3 +1,4 @@
+import csv
 from typing import List, Dict, Tuple, Optional
 from dataclasses import dataclass
 
@@ -46,28 +47,67 @@ class Recommender:
         return "Explanation placeholder"
 
 def load_songs(csv_path: str) -> List[Dict]:
-    """
-    Loads songs from a CSV file.
-    Required by src/main.py
-    """
-    # TODO: Implement CSV loading logic
-    print(f"Loading songs from {csv_path}...")
-    return []
+    """Load songs from the CSV into a list of dicts, with numeric fields as floats."""
+    numeric_fields = {
+        "energy",
+        "tempo_bpm",
+        "valence",
+        "danceability",
+        "acousticness",
+    }
+
+    songs: List[Dict] = []
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            song = dict(row)
+            song["id"] = int(song["id"])
+            for field in numeric_fields:
+                song[field] = float(song[field])
+            songs.append(song)
+    return songs
 
 def score_song(user_prefs: Dict, song: Dict) -> Tuple[float, List[str]]:
-    """
-    Scores a single song against user preferences.
-    Required by recommend_songs() and src/main.py
-    """
-    # TODO: Implement scoring logic using your Algorithm Recipe from Phase 2.
-    # Expected return format: (score, reasons)
-    return []
+    """Score one song against the user's prefs, returning (score, list of reasons)."""
+    # Scoring recipe (from planning/rough-sketch.md):
+    #   genre match                        +2.0
+    #   mood match                         +1.0
+    #   energy closeness   +1.5 * (1 - |song.energy - target_energy|)
+    #   acoustic bonus (if likes_acoustic) +0.5
+    score = 0.0
+    reasons: List[str] = []
+
+    if user_prefs.get("genre") and user_prefs["genre"] == song.get("genre"):
+        score += 2.0
+        reasons.append(f"genre match ({song['genre']}) (+2.0)")
+
+    if user_prefs.get("mood") and user_prefs["mood"] == song.get("mood"):
+        score += 1.0
+        reasons.append(f"mood match ({song['mood']}) (+1.0)")
+
+    target_energy = user_prefs.get("energy")
+    if target_energy is not None:
+        closeness = 1.0 - abs(song["energy"] - target_energy)
+        energy_points = 1.5 * closeness
+        score += energy_points
+        reasons.append(f"energy fit ({closeness:.2f}) (+{energy_points:.2f})")
+
+    if user_prefs.get("likes_acoustic") and song["acousticness"] >= 0.5:
+        score += 0.5
+        reasons.append("acoustic bonus (+0.5)")
+
+    return score, reasons
 
 def recommend_songs(user_prefs: Dict, songs: List[Dict], k: int = 5) -> List[Tuple[Dict, float, str]]:
-    """
-    Functional implementation of the recommendation logic.
-    Required by src/main.py
-    """
-    # TODO: Implement scoring and ranking logic
-    # Expected return format: (song_dict, score, explanation)
-    return []
+    """Score every song and return the top k as (song, score, explanation), best first."""
+    # PROCESS: score every song, pairing each with its explanation.
+    # The `for score, reasons in [score_song(...)]` bit unpacks the function's
+    # (score, reasons) result inside the comprehension in a single pass.
+    scored = [
+        (song, score, ", ".join(reasons) if reasons else "no strong matches")
+        for song in songs
+        for score, reasons in [score_song(user_prefs, song)]
+    ]
+
+    # OUTPUT: sort by score (highest first) and take the top k.
+    return sorted(scored, key=lambda item: item[1], reverse=True)[:k]

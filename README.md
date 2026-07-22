@@ -17,17 +17,31 @@ Replace this paragraph with your own summary of what your version does.
 
 ## How The System Works
 
-Explain your design in plain language.
+This is a content-based recommender. It scores each song against a user's stated taste, then ranks the results.
 
-Some prompts to answer:
+**Data flow:** `Input (user prefs)` → `Process (score every song in the loop)` → `Output (top-K ranking)`.
 
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
+**Inputs**
+- `UserProfile`: `favorite_genre`, `favorite_mood`, `target_energy`, `likes_acoustic`
+- `songs.csv`: `genre`, `mood`, `energy`, `acousticness` (+ metadata)
 
-You can include a simple diagram or bullet list if helpful.
+**Algorithm Recipe** (points per song, higher = better fit):
+
+| Signal | Points |
+|---|---|
+| genre match | +2.0 |
+| mood match | +1.0 |
+| energy closeness | +1.5 × (1 − \|song.energy − target_energy\|) |
+| acoustic bonus (if `likes_acoustic` and `acousticness ≥ 0.6`) | +0.5 |
+
+Genre is weighted highest (a match among ~17 genres is a strong, deliberate signal). Mood is discounted to 1.0 because energy already captures much of the same "vibe." Energy is graded (close counts), sitting between mood and genre. Acousticness is a small tie-breaker.
+
+**Ranking:** sum the points, sort descending, take top-K.
+
+**Expected biases**
+- **Over-prioritizes genre.** A perfect mood + energy match with the "wrong" genre can still lose to a genre-only match — great cross-genre songs get buried.
+- **Exact-match blind spots.** `indie pop` won't match `pop`; near-synonym genres/moods score zero.
+- **Popularity/diversity are ignored.** No novelty or artist-variety logic, so results can cluster around one artist or sound.
 
 ---
 
@@ -68,15 +82,32 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Sample Recommendation Output
 
-Paste a sample of your recommender's output here as a text block so a reader can see what it produces:
+Running `python -m src.main` with the profile `genre=pop, mood=happy, energy=0.8` produces:
 
 ```
-# e.g.:
-# User profile: genre=indie, mood=chill, energy=low
-# Recommendations:
-#   1. ...
-#   2. ...
-#   3. ...
+=======================
+  TOP RECOMMENDATIONS  
+=======================
+
+1. Sunrise City  —  Neon Echo
+     Score:  4.47
+     Why:    genre match (pop) (+2.0), mood match (happy) (+1.0), energy fit (0.98) (+1.47)
+
+2. Gym Hero  —  Max Pulse
+     Score:  3.30
+     Why:    genre match (pop) (+2.0), energy fit (0.87) (+1.30)
+
+3. Rooftop Lights  —  Indigo Parade
+     Score:  2.44
+     Why:    mood match (happy) (+1.0), energy fit (0.96) (+1.44)
+
+4. Groove Machine  —  Funkadrift
+     Score:  1.50
+     Why:    energy fit (1.00) (+1.50)
+
+5. Broken Amps  —  Static Revolt
+     Score:  1.43
+     Why:    energy fit (0.95) (+1.43)
 ```
 
 **Screenshot or video** *(optional)*: <!-- Insert a screenshot or demo video link here -->
