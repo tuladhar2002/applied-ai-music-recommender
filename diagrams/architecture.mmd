@@ -1,0 +1,59 @@
+%% Phase 2 — RAG Music Recommender: System Architecture
+%% Components: Retriever (vector search) · Agent (Gemini) · Evaluator (scorer) · Tester (pytest + human + AI self-check)
+%% Flow: INPUT -> PROCESS -> OUTPUT, with human/testing checkpoints on the AI results.
+flowchart TD
+    subgraph INPUT["INPUT"]
+        U["User free text<br/>Streamlit UI / CLI<br/>e.g. 'something chill for late-night studying'"]
+    end
+
+    subgraph AGENT["AGENT — Gemini (google-genai)"]
+        P["parse_query()<br/>free text -&gt; structured prefs<br/>genre / mood / energy / likes_acoustic"]
+        E["embed_query()<br/>query text -&gt; vector"]
+        X["explain()<br/>natural-language blurb over REAL results"]
+        J["judge()<br/>relevance /100 + verdict<br/>good / mediocre / poor"]
+    end
+
+    subgraph RETRIEVER["RETRIEVER — Vector Search"]
+        CSV[("data/songs.csv<br/>21 songs")]
+        IDX[("Song embeddings cache<br/>data/song_embeddings.json")]
+        VS["cosine similarity<br/>-&gt; top-N candidates"]
+    end
+
+    subgraph EVALUATOR["EVALUATOR — Scoring (UNCHANGED Phase 1)"]
+        SC["score_song()<br/>genre +2 · mood +1<br/>energy x1.5 · acoustic +0.5"]
+        RANK["rank candidates<br/>-&gt; top-k"]
+    end
+
+    subgraph OUTPUT["OUTPUT"]
+        OUT["Ranked recommendations<br/>title · artist · score · reasons · cosine"]
+    end
+
+    subgraph CHECK["HUMAN + TESTING — checking AI results"]
+        VERDICT{{"AI self-check<br/>Gemini verdict on the batch"}}
+        HUMAN[/"Human review<br/>Streamlit side-by-side"/]
+        TESTS[/"pytest<br/>scoring-intact · guardrails · no hallucinated IDs"/]
+    end
+
+    %% ---- Data flow: INPUT -> PROCESS -> OUTPUT ----
+    U --> P
+    U --> E
+    CSV --> IDX
+    E --> VS
+    IDX --> VS
+    VS --> SC
+    P --> SC
+    SC --> RANK --> OUT
+    OUT --> X --> OUT
+    OUT --> J --> VERDICT
+
+    %% ---- Where humans / tests validate AI results ----
+    VERDICT --> HUMAN
+    OUT --> HUMAN
+    OUT -. checked by .-> TESTS
+    SC -. checked by .-> TESTS
+
+    %% ---- Cross-cutting: logging + guardrails ----
+    LOG[["Logging + Guardrails<br/>logs/recommender.log · schema validation · offline fallback"]]
+    AGENT -.-> LOG
+    RETRIEVER -.-> LOG
+    EVALUATOR -.-> LOG

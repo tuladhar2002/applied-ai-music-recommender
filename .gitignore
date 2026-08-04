@@ -13,3 +13,10 @@ venv/
 
 # Pytest cache
 .pytest_cache/
+
+# Secrets
+.env
+
+# Generated artifacts
+logs/*.log
+data/song_embeddings.json

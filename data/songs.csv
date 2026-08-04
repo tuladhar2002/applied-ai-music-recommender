@@ -20,3 +20,32 @@ id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness
 19,Blue Smoke,Delta Hollow,blues,somber,0.40,70,0.30,0.42,0.75
 20,Groove Machine,Funkadrift,funk,playful,0.80,112,0.75,0.92,0.12
 21,Broken Amps,Static Revolt,rock,defiant,0.85,140,0.55,0.60,0.08
+22,Velvet Haven,Midnight Bloom,r&b,romantic,0.52,88,0.64,0.66,0.34
+23,Paper Planes,Indigo Parade,indie pop,nostalgic,0.58,116,0.62,0.71,0.42
+24,City Rain Loop,LoRoom,lofi,relaxed,0.44,76,0.57,0.59,0.74
+25,Afterglow,Neon Echo,synthwave,euphoric,0.72,118,0.70,0.78,0.20
+26,Slow Burn,Velvet Static,r&b,moody,0.50,84,0.45,0.62,0.38
+27,Marble Halls,Aria Sable,classical,calm,0.33,68,0.40,0.25,0.90
+28,Thunder Alley,Grimhold,metal,intense,0.95,160,0.40,0.58,0.05
+29,Wheat Fields,Willow Fenn,folk,warm,0.47,98,0.60,0.48,0.82
+30,Basement Party,Funkadrift,funk,playful,0.78,114,0.78,0.90,0.14
+31,Cloud Nine,Pulse Theory,house,euphoric,0.85,124,0.82,0.88,0.10
+32,Quiet Streets,Slow Stereo,jazz,melancholic,0.38,86,0.42,0.50,0.85
+33,Riptide Runner,Voltline,rock,confident,0.80,138,0.58,0.64,0.12
+34,Sunday Cruise,Cotton Row,country,laidback,0.52,94,0.68,0.60,0.55
+35,Echo Chamber,MC Fathom,hip-hop,defiant,0.68,98,0.52,0.82,0.16
+36,Tide Pools,Tidewater Kin,reggae,happy,0.55,86,0.74,0.70,0.42
+37,Midnight Blues,Delta Hollow,blues,somber,0.42,72,0.32,0.44,0.72
+38,Neon Rush,Max Pulse,pop,euphoric,0.90,128,0.80,0.86,0.08
+39,Study Hours,Paper Lanterns,lofi,focused,0.39,74,0.55,0.56,0.80
+40,Glass Cathedral,Orbit Bloom,ambient,dreamy,0.30,62,0.60,0.38,0.90
+41,Golden Fields,Cotton Row,country,nostalgic,0.49,92,0.63,0.55,0.62
+42,Pulse Width,Pulse Theory,techno,intense,0.87,130,0.55,0.84,0.06
+43,Soul Kitchen,Velvet Static,soul,warm,0.60,96,0.70,0.68,0.36
+44,Riot Season,Static Revolt,punk,aggressive,0.92,150,0.48,0.58,0.06
+45,Firefly Nights,Indigo Parade,indie pop,romantic,0.57,112,0.66,0.68,0.40
+46,Deep Focus,LoRoom,lofi,focused,0.41,78,0.54,0.58,0.76
+47,Carnival Lights,Funkadrift,disco,playful,0.82,120,0.83,0.91,0.10
+48,Mountain Hymn,Willow Fenn,folk,hopeful,0.46,90,0.58,0.46,0.84
+49,Velvet Sky,Midnight Bloom,r&b,chill,0.53,82,0.62,0.64,0.44
+50,Last Train Home,Slow Stereo,jazz,nostalgic,0.44,88,0.50,0.52,0.83
